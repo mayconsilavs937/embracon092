@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embracon - Documentação Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .embracon-red { color: #E30613; }
+        .bg-embracon-red { background-color: #E30613; }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+        
+        /* Animations */
+        .fade-in { opacity: 0; transform: translateY(20px); }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(227, 6, 19, 0.3);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(227, 6, 19, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(227, 6, 19, 0); }
+        }
+
+        .pulse-red {
+            animation: pulse 2s infinite;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Splash Screen -->
+    <div id="splash" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center">
+        <img src="incone pequeno.png" alt="Logo Embracon" class="w-32 h-32 mb-4 animate-bounce">
+        <h1 class="text-2xl font-bold text-gray-800">Documentação Digital</h1>
+        <div class="mt-8 w-48 h-1 bg-gray-200 rounded-full overflow-hidden">
+            <div class="bg-embracon-red h-full w-0" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="relative h-24 overflow-hidden">
+            <img src="embracom cabecalhp.jpeg" alt="Header Embracon" class="w-full h-full object-cover opacity-20 absolute inset-0">
+            <div class="relative z-10 p-4 flex items-center justify-between h-full bg-white/80 backdrop-blur-sm">
+                <div class="flex items-center gap-2">
+                    <img src="incone pequeno.png" alt="Logo" class="w-10 h-10">
+                    <div class="flex flex-col">
+                        <span class="font-bold text-lg leading-tight">Embracon</span>
+                        <span class="text-[10px] text-gray-500 uppercase tracking-widest font-semibold">Consórcios</span>
+                    </div>
+                </div>
+                <div class="flex flex-col items-end">
+                    <div class="text-xs text-gray-500 font-medium bg-gray-100 px-2 py-1 rounded">
+                        v2.4.0-digital
+                    </div>
+                    <span class="text-[9px] text-green-600 font-bold mt-1 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                        Sessão Segura
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Indicator -->
+    <div class="px-4 py-6 bg-white border-b overflow-x-auto">
+        <div class="flex items-center justify-between min-w-[300px]">
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-8 h-8 rounded-full bg-embracon-red text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-red-200" id="step-dot-1">1</div>
+                <span class="text-[10px] font-medium text-gray-800">Dados</span>
+            </div>
+            <div class="h-0.5 flex-1 bg-gray-200 mx-2" id="step-line-1"></div>
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-sm font-bold" id="step-dot-2">2</div>
+                <span class="text-[10px] font-medium text-gray-400">Contrato</span>
+            </div>
+            <div class="h-0.5 flex-1 bg-gray-200 mx-2" id="step-line-2"></div>
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-sm font-bold" id="step-dot-3">3</div>
+                <span class="text-[10px] font-medium text-gray-400">Assinatura</span>
+            </div>
+            <div class="h-0.5 flex-1 bg-gray-200 mx-2" id="step-line-3"></div>
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-sm font-bold" id="step-dot-4">4</div>
+                <span class="text-[10px] font-medium text-gray-400">Conclusão</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 max-w-lg mx-auto w-full">
+        
+        <!-- Step 1: Personal Data -->
+        <div id="step-1" class="step-content active fade-in">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Identificação</h2>
+                <p class="text-sm text-gray-500">Confirme seus dados para iniciar a documentação.</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Nome Completo</label>
+                    <input type="text" value="Jhonny Oliveira" class="w-full text-gray-800 font-medium focus:outline-none" readonly>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">CPF</label>
+                    <input type="text" value="***.452.***-09" class="w-full text-gray-800 font-medium focus:outline-none" readonly>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Email</label>
+                    <input type="text" value="jhonny.***@gmail.com" class="w-full text-gray-800 font-medium focus:outline-none" readonly>
+                </div>
+                
+                <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl flex gap-3">
+                    <i data-lucide="info" class="text-blue-500 w-5 h-5 flex-shrink-0"></i>
+                    <p class="text-xs text-blue-700">Seus dados foram pré-carregados conforme seu cadastro na Embracon.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Contract Details -->
+        <div id="step-2" class="step-content fade-in">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Detalhes do Contrato</h2>
+                <p class="text-sm text-gray-500">Revise as informações do seu consórcio.</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 document-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase">Grupo / Cota</span>
+                            <p class="text-lg font-bold text-gray-800">0845 / 312</p>
+                        </div>
+                        <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">Ativo</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase">Valor do Bem</span>
+                            <p class="font-bold text-gray-800">R$ 150.000,00</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase">Prazo</span>
+                            <p class="font-bold text-gray-800">120 Meses</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase">Parcela</span>
+                            <p class="font-bold text-gray-800">R$ 1.450,00</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase">Tipo</span>
+                            <p class="font-bold text-gray-800">Automóvel</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 text-white p-5 rounded-2xl shadow-xl">
+                    <div class="flex items-center gap-3 mb-2">
+                        <i data-lucide="shield-check" class="text-green-400 w-6 h-6"></i>
+                        <h3 class="font-bold">Garantia Embracon</h3>
+                    </div>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        Este contrato possui proteção de fundo de reserva e seguro de vida incluso, garantindo tranquilidade para você e sua família.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Digital Signature -->
+        <div id="step-3" class="step-content fade-in">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Assinatura Digital</h2>
+                <p class="text-sm text-gray-500">Leia os termos e assine digitalmente.</p>
+            </div>
+            
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 max-h-60 overflow-y-auto text-xs text-gray-600 space-y-3 leading-relaxed">
+                <p class="font-bold text-center border-b pb-2 mb-4">INSTRUMENTO PARTICULAR DE ADESÃO A GRUPO DE CONSÓRCIO</p>
+                <p><strong>1. DO OBJETO:</strong> O presente contrato tem por objetivo a adesão do CONSORCIADO ao grupo de consórcio indicado nos dados contratuais, sob as regras da Lei 11.795/2008.</p>
+                <p><strong>2. DA ADMINISTRAÇÃO:</strong> A Administradora EMBRACON possui autorização do Banco Central do Brasil para gerir os recursos do grupo, garantindo a transparência e segurança do fundo comum.</p>
+                <p><strong>3. DAS CONTRIBUIÇÕES:</strong> O CONSORCIADO obriga-se ao pagamento mensal das parcelas compostas por: Fundo Comum, Taxa de Administração e Fundo de Reserva, além de Seguros contratados.</p>
+                <p><strong>4. DA CONTEMPLAÇÃO:</strong> A atribuição do crédito ocorrerá exclusivamente por SORTEIO ou LANCE, realizados em assembleias mensais, condicionada à existência de saldo em caixa no grupo.</p>
+                <p><strong>5. DO USO DO CRÉDITO:</strong> Após a contemplação e aprovação cadastral, o crédito poderá ser utilizado para aquisição de bem móvel, imóvel ou serviço, conforme a categoria do grupo aderido.</p>
+                <p><strong>6. DA ASSINATURA DIGITAL:</strong> As partes reconhecem a validade jurídica da assinatura digital realizada nesta plataforma, em conformidade com a MP 2.200-2/2001, garantindo integridade e autenticidade ao documento.</p>
+                <p class="italic text-[10px] text-gray-400 mt-4">Documento assinado eletronicamente via Plataforma Digital Embracon. IP: 189.12.***.*** - Timestamp: 2026-06-13 14:22:10</p>
+            </div>
+
+            <div class="bg-gray-100 border-2 border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-red-300 transition-colors shimmer" id="signature-area">
+                <i data-lucide="pen-tool" class="text-gray-400 w-10 h-10"></i>
+                <p class="text-sm text-gray-500 font-medium">Toque para assinar digitalmente</p>
+                <div id="signed-name" class="hidden text-2xl font-['Dancing_Script',_cursive] text-gray-800">Jhonny Oliveira</div>
+            </div>
+        </div>
+
+        <!-- Step 4: Conclusion & QR Code -->
+        <div id="step-4" class="step-content fade-in">
+            <!-- Processing State -->
+            <div id="processing-view" class="flex flex-col items-center justify-center py-10">
+                <div class="relative w-32 h-32 mb-8">
+                    <svg class="w-full h-full transform -rotate-90">
+                        <circle cx="64" cy="64" r="60" stroke="currentColor" stroke-width="8" fill="transparent" class="text-gray-200" />
+                        <circle id="progress-circle" cx="64" cy="64" r="60" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="376.99" stroke-dashoffset="376.99" class="text-embracon-red transition-all duration-1000 ease-linear" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span id="countdown-text" class="text-2xl font-bold text-gray-800">37s</span>
+                    </div>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800 mb-2">Processando Documentação</h2>
+                <div id="status-messages" class="h-6 overflow-hidden text-center">
+                    <p class="text-sm text-gray-500 animate-pulse">Iniciando registro seguro...</p>
+                </div>
+                <div class="mt-8 p-4 bg-gray-100 rounded-xl w-full">
+                    <div class="flex items-center gap-3 text-xs text-gray-500">
+                        <i data-lucide="shield" class="w-4 h-4 text-green-600"></i>
+                        <span>Criptografia de ponta-a-ponta ativa (AES-256)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final State (Hidden initially) -->
+            <div id="final-view" class="hidden">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 pulse">
+                        <i data-lucide="check-circle-2" class="w-12 h-12"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Documento Finalizado!</h2>
+                    <p class="text-sm text-gray-500">Seu contrato foi registrado com sucesso na blockchain Embracon.</p>
+                </div>
+                
+                <div class="bg-white p-8 rounded-3xl shadow-2xl border border-gray-100 flex flex-col items-center gap-6">
+                    <div id="qrcode" class="p-4 bg-white rounded-xl shadow-inner"></div>
+                    <div class="text-center">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Código de Autenticidade</p>
+                        <p class="text-sm font-mono text-gray-800 bg-gray-50 px-3 py-1 rounded">EMB-9923-X10-2026</p>
+                    </div>
+                    <button id="download-pdf-btn" class="flex items-center gap-2 text-embracon-red font-bold text-sm hover:underline">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Baixar Comprovante PDF
+                    </button>
+                    <button id="save-qr-btn" class="flex items-center gap-2 text-gray-600 font-medium text-sm hover:text-gray-900 transition-colors">
+                        <i data-lucide="image" class="w-4 h-4"></i>
+                        Salvar QR Code como Imagem
+                    </button>
+                </div>
+
+                <div class="mt-8 grid grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center gap-2">
+                        <i data-lucide="mail" class="text-gray-400 w-5 h-5"></i>
+                        <span class="text-[10px] text-gray-500">Enviado por Email</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center gap-2">
+                        <i data-lucide="message-square" class="text-gray-400 w-5 h-5"></i>
+                        <span class="text-[10px] text-gray-500">Notificado via SMS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Action -->
+    <footer class="p-4 bg-white border-t sticky bottom-0 z-10">
+        <div class="max-w-lg mx-auto flex gap-3">
+            <button id="prev-btn" class="hidden flex-1 px-6 py-4 rounded-2xl font-bold text-gray-500 bg-gray-100 transition-all active:scale-95">
+                Voltar
+            </button>
+            <button id="next-btn" class="flex-[2] bg-embracon-red text-white px-6 py-4 rounded-2xl font-bold shadow-lg shadow-red-200 transition-all active:scale-95 flex items-center justify-center gap-2">
+                <span>Próximo Passo</span>
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+            <button id="finish-btn" class="hidden flex-[2] bg-gray-800 text-white px-6 py-4 rounded-2xl font-bold shadow-lg transition-all active:scale-95">
+                Sair do Aplicativo
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const { jsPDF } = window.jspdf;
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        const contractData = {
+            name: "Jhonny Oliveira",
+            cpf: "***.452.***-09",
+            email: "jhonny.***@gmail.com",
+            group: "0845",
+            quota: "312",
+            value: "R$ 150.000,00",
+            term: "120 Meses",
+            installment: "R$ 1.450,00",
+            type: "Automóvel",
+            authCode: "EMB-9923-X10-2026",
+            qrUrl: "https://www.embracon.com.br/validar/EMB-9923-X10-2026",
+            signed: false,
+            processed: false,
+            completedStep: 1
+        };
+
+        let currentStep = contractData.completedStep;
+        const totalSteps = 4;
+        let isSigned = contractData.signed;
+
+        // Load saved data from LocalStorage
+        function loadSavedData() {
+            const saved = localStorage.getItem('embraconContract');
+            if (saved) {
+                const data = JSON.parse(saved);
+                Object.assign(contractData, data);
+                currentStep = contractData.completedStep;
+                isSigned = contractData.signed;
+                applySavedState();
+            }
+        }
+
+        // Save data to LocalStorage
+        function saveData() {
+            localStorage.setItem('embraconContract', JSON.stringify(contractData));
+        }
+
+        // Apply saved state to UI
+        function applySavedState() {
+            // Update step indicators
+            for (let i = 1; i < contractData.completedStep; i++) {
+                document.getElementById(`step-dot-${i}`).classList.remove('bg-embracon-red', 'shadow-red-200');
+                document.getElementById(`step-dot-${i}`).classList.add('bg-green-500', 'shadow-green-200');
+                document.getElementById(`step-dot-${i}`).innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+                document.getElementById(`step-line-${i}`).classList.add('bg-green-500');
+            }
+            
+            // Update current step dot
+            const currentDot = document.getElementById(`step-dot-${currentStep}`);
+            currentDot.classList.remove('bg-gray-200', 'text-gray-500');
+            currentDot.classList.add('bg-embracon-red', 'text-white', 'shadow-lg', 'shadow-red-200');
+            
+            // If signed, update signature area
+            if (isSigned) {
+                signatureArea.querySelector('i').classList.add('hidden');
+                signatureArea.querySelector('p').classList.add('hidden');
+                signedName.classList.remove('hidden');
+                signatureArea.classList.remove('bg-gray-100', 'border-dashed', 'shimmer');
+                signatureArea.classList.add('bg-white', 'border-solid', 'border-green-200');
+            }
+            
+            // Hide splash and show content if already started
+            document.getElementById('splash').style.display = 'none';
+            
+            // Go to saved step
+            const stepEl = document.getElementById(`step-${currentStep}`);
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            stepEl.classList.add('active');
+            
+            // Update footer buttons
+            prevBtn.classList.toggle('hidden', currentStep === 1 || currentStep === 4);
+            nextBtn.classList.toggle('hidden', currentStep === 4);
+            finishBtn.classList.toggle('hidden', currentStep !== 4);
+            
+            if (currentStep === 4) {
+                if (contractData.processed) {
+                    document.getElementById('processing-view').classList.add('hidden');
+                    document.getElementById('final-view').classList.remove('hidden');
+                    generateQRCode();
+                } else {
+                    startProcessing();
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // Initial animation or load saved state
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('embraconContract');
+            if (saved) {
+                loadSavedData();
+            } else {
+                // Initial splash animation if no saved data
+                const progress = document.getElementById('progress-bar');
+                let width = 0;
+                const interval = setInterval(() => {
+                    if (width >= 100) {
+                        clearInterval(interval);
+                        gsap.to("#splash", {
+                            opacity: 0,
+                            duration: 0.8,
+                            ease: "power2.inOut",
+                            onComplete: () => {
+                                document.getElementById('splash').style.display = 'none';
+                                gsap.to("#step-1", { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
+                            }
+                        });
+                    } else {
+                        width += 2;
+                        progress.style.width = width + '%';
+                    }
+                }, 30);
+            }
+        });
+
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const finishBtn = document.getElementById('finish-btn');
+        const signatureArea = document.getElementById('signature-area');
+        const signedName = document.getElementById('signed-name');
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
+        const saveQrBtn = document.getElementById('save-qr-btn');
+
+        signatureArea.addEventListener('click', () => {
+            if (!isSigned) {
+                isSigned = true;
+                contractData.signed = true;
+                saveData();
+                
+                signatureArea.querySelector('i').classList.add('hidden');
+                signatureArea.querySelector('p').classList.add('hidden');
+                signedName.classList.remove('hidden');
+                signatureArea.classList.remove('bg-gray-100', 'border-dashed', 'shimmer');
+                signatureArea.classList.add('bg-white', 'border-solid', 'border-green-200');
+                
+                gsap.from(signedName, {
+                    scale: 0.5,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: "back.out(1.7)"
+                });
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep === 3 && !isSigned) {
+                gsap.to(signatureArea, { x: 10, repeat: 5, yoyo: true, duration: 0.05 });
+                return;
+            }
+
+            if (currentStep < totalSteps) {
+                goToStep(currentStep + 1);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        });
+
+        downloadPdfBtn.addEventListener('click', downloadPDF);
+        saveQrBtn.addEventListener('click', saveQRCodeAsImage);
+
+        function goToStep(step) {
+            const currentEl = document.getElementById(`step-${currentStep}`);
+            const nextEl = document.getElementById(`step-${step}`);
+
+            gsap.to(currentEl, {
+                opacity: 0,
+                y: -20,
+                duration: 0.3,
+                onComplete: () => {
+                    currentEl.classList.remove('active');
+                    nextEl.classList.add('active');
+                    gsap.fromTo(nextEl, 
+                        { opacity: 0, y: 20 },
+                        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
+                    );
+                }
+            });
+            
+            // Update indicator
+            if (step > currentStep) {
+                document.getElementById(`step-dot-${currentStep}`).classList.remove('bg-embracon-red', 'shadow-red-200');
+                document.getElementById(`step-dot-${currentStep}`).classList.add('bg-green-500', 'shadow-green-200');
+                document.getElementById(`step-dot-${currentStep}`).innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+                document.getElementById(`step-line-${currentStep}`).classList.add('bg-green-500');
+                lucide.createIcons();
+            }
+
+            currentStep = step;
+            contractData.completedStep = step;
+            saveData();
+            
+            // Update dot for current step
+            const currentDot = document.getElementById(`step-dot-${currentStep}`);
+            currentDot.classList.remove('bg-gray-200', 'text-gray-500');
+            currentDot.classList.add('bg-embracon-red', 'text-white', 'shadow-lg', 'shadow-red-200');
+
+            // Update footer buttons
+            prevBtn.classList.toggle('hidden', currentStep === 1 || currentStep === 4);
+            nextBtn.classList.toggle('hidden', currentStep === 4);
+            finishBtn.classList.toggle('hidden', currentStep !== 4);
+
+            if (currentStep === 4) {
+                // Check if already processed
+                if (contractData.processed) {
+                    document.getElementById('processing-view').classList.add('hidden');
+                    document.getElementById('final-view').classList.remove('hidden');
+                    generateQRCode();
+                } else {
+                    startProcessing();
+                }
+            }
+
+            // Update text of next button
+            if (currentStep === 3) {
+                nextBtn.querySelector('span').innerText = 'Finalizar e Assinar';
+            } else {
+                nextBtn.querySelector('span').innerText = 'Próximo Passo';
+            }
+        }
+
+        function startProcessing() {
+            const circle = document.getElementById('progress-circle');
+            const countdownText = document.getElementById('countdown-text');
+            const statusBox = document.getElementById('status-messages');
+            const processingView = document.getElementById('processing-view');
+            const finalView = document.getElementById('final-view');
+            
+            let timeLeft = 37;
+            const messages = [
+                "Iniciando registro seguro...",
+                "Validando certificado ICP-Brasil...",
+                "Gerando hash de integridade (SHA-256)...",
+                "Comunicando com nó da Blockchain Embracon...",
+                "Registrando timestamp indelével...",
+                "Sincronizando dados contratuais...",
+                "Verificando conformidade legal...",
+                "Finalizando selo de autenticidade...",
+                "Documento pronto para consulta!"
+            ];
+
+            const updateStatus = () => {
+                const index = Math.min(
+                    Math.floor((37 - timeLeft) / (37 / messages.length)),
+                    messages.length - 1
+                );
+                statusBox.innerHTML = `<p class="text-sm text-gray-500 animate-pulse">${messages[index]}</p>`;
+            };
+
+            const interval = setInterval(() => {
+                timeLeft--;
+                countdownText.innerText = `${timeLeft}s`;
+                
+                // Update circle progress
+                const offset = 376.99 * (timeLeft / 37);
+                circle.style.strokeDashoffset = offset;
+
+                updateStatus();
+
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    contractData.processed = true;
+                    saveData();
+                    gsap.to(processingView, {
+                        opacity: 0,
+                        duration: 0.5,
+                        onComplete: () => {
+                            processingView.classList.add('hidden');
+                            finalView.classList.remove('hidden');
+                            gsap.fromTo(finalView, 
+                                { opacity: 0, scale: 0.95 },
+                                { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.2)" }
+                            );
+                            generateQRCode();
+                            triggerConfetti();
+                        }
+                    });
+                }
+            }, 1000);
+        }
+
+        function triggerConfetti() {
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#E30613', '#ffffff', '#333333']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#E30613', '#ffffff', '#333333']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function generateQRCode() {
+            const qrcodeContainer = document.getElementById("qrcode");
+            qrcodeContainer.innerHTML = "";
+            new QRCode(qrcodeContainer, {
+                text: contractData.qrUrl,
+                width: 160,
+                height: 160,
+                colorDark: "#333333",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // Download PDF function
+        async function downloadPDF() {
+            const element = document.getElementById('step-4');
+            
+            // Hide buttons for clean capture
+            downloadPdfBtn.style.display = 'none';
+            saveQrBtn.style.display = 'none';
+
+            const canvas = await html2canvas(element, {
+                backgroundColor: "#f8f9fa",
+                scale: 2
+            });
+            
+            downloadPdfBtn.style.display = 'flex';
+            saveQrBtn.style.display = 'flex';
+
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            
+            const imgWidth = 210;
+            const pageHeight = 297;
+            const imgHeight = canvas.height * imgWidth / canvas.width;
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+
+            while (heightLeft >= 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+
+            pdf.save('Comprovante-Embracon.pdf');
+        }
+
+        // Save QR Code as image
+        function saveQRCodeAsImage() {
+            const qrCanvas = document.querySelector('#qrcode canvas');
+            if (qrCanvas) {
+                const link = document.createElement('a');
+                link.download = `QR-Embracon-${contractData.authCode}.png`;
+                link.href = qrCanvas.toDataURL('image/png');
+                link.click();
+            } else {
+                // Fallback if canvas not found (uses img element)
+                const qrImg = document.querySelector('#qrcode img');
+                if (qrImg) {
+                    const link = document.createElement('a');
+                    link.download = `QR-Embracon-${contractData.authCode}.png`;
+                    link.href = qrImg.src;
+                    link.click();
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+</body>
+</html>
